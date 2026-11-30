@@ -18,11 +18,14 @@ A client-side 3D car racing game built with **Three.js** and **TypeScript**, set
 - **3 Difficulty Tiers**: **Easy**, **Medium**, and **Hard** (scaling AI pace, cornering skill, reaction speed, and player grip assist)
 - **~8.7 km Futuristic City Circuit**: Closed-loop track calibrated for **2–3 minutes per lap**, featuring an elevated orbital overpass, cyber-tunnel arches, boost pads, and an instanced skyscraper skyline
 - **Configurable Race Length**: **1 to 10 laps** (default **5 laps**)
+- **Mobile & Multi-Touch Ready**: Responsive smartphone/tablet layout with `env(safe-area-inset-*)` support, WebGL pixel-ratio capping (`1.5x` on coarse pointers), and auto-detected on-screen multi-touch driving controls
 - **Zero-Server Persistence**: Best 5-lap/race times, best lap times, wins, and top-10 race history per difficulty stored in `window.localStorage`
 
 ---
 
 ## Controls
+
+### Desktop (Keyboard)
 
 | Key | Action |
 | --- | --- |
@@ -32,6 +35,13 @@ A client-side 3D car racing game built with **Three.js** and **TypeScript**, set
 | `Space` | Handbrake / Drift |
 | `R` | Reset car to track centerline |
 | `P` / `Esc` | Pause / Resume |
+
+### Mobile & Tablet (Multi-Touch)
+On touch devices (`@media (pointer: coarse)`), on-screen controls appear automatically (or can be toggled via **📱 Touch: AUTO / ON / OFF** in the main menu):
+- **Bottom-left**: **◀** / **▶** steering buttons
+- **Bottom-right (2×2 grid)**: **GAS**, **BRAKE**, **DRIFT**, and **↺** (Reset to track)
+
+Supports simultaneous multi-touch input (steer with your left thumb while holding Gas or Drift with your right thumb).
 
 ---
 
