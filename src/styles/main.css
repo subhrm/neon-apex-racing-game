@@ -680,11 +680,19 @@ table.neon-table th {
   display: none !important;
 }
 
-.touch-left,
-.touch-right {
+.touch-left {
   display: flex;
-  gap: 0.65rem;
+  gap: 0.6rem;
   align-items: flex-end;
+  pointer-events: none;
+}
+
+.touch-right {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.55rem;
+  align-items: end;
+  justify-items: end;
   pointer-events: none;
 }
 
@@ -819,10 +827,40 @@ table.neon-table th {
   }
 
   .hud-bottom-right.speed-cluster {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 104px);
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 148px);
     right: max(0.65rem, env(safe-area-inset-right));
     padding: 0.45rem 0.75rem;
     min-width: 115px;
+  }
+
+  .touch-steer {
+    width: 60px;
+    height: 60px;
+    font-size: 1.35rem;
+  }
+
+  .touch-gas {
+    width: 68px;
+    height: 76px;
+    font-size: 0.85rem;
+  }
+
+  .touch-brake {
+    width: 60px;
+    height: 64px;
+    font-size: 0.72rem;
+  }
+
+  .touch-drift {
+    width: 60px;
+    height: 44px;
+    font-size: 0.68rem;
+  }
+
+  .touch-util {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
   }
 
   #hud-speed {
