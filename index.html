@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON APEX // Futuristic City 3D Racing</title>
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Main Menu / Garage Overlay -->
+    <main id="menu-overlay" class="menu-overlay">
+      <header class="menu-header">
+        <div>
+          <p class="eyebrow">NEO-METROPOLIS CIRCUIT • <span id="track-length-label">8.70</span> KM • <span id="eyebrow-laps-label">5 LAPS</span></p>
+          <h1 class="brand-title">NEON APEX</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btn-mute" class="btn btn-ghost">🔊 Sound: ON</button>
+          <button type="button" id="btn-leaderboard" class="btn btn-secondary">🏆 Records</button>
+        </div>
+      </header>
+
+      <section class="menu-grid">
+        <!-- Left Panel: Car Selection + Difficulty -->
+        <div class="glass-panel">
+          <h2 class="panel-title">1. Select Your Machine</h2>
+          <div id="car-list" class="car-list"></div>
+
+          <h2 class="panel-title" style="margin-top: 1.25rem;">2. Difficulty Tier</h2>
+          <div id="difficulty-list" class="difficulty-list"></div>
+          <p id="difficulty-desc" class="difficulty-desc"></p>
+
+          <div class="laps-row">
+            <h2 class="panel-title" style="margin-bottom: 0;">3. Race Laps (1–10)</h2>
+            <div class="laps-stepper">
+              <button type="button" id="btn-laps-dec" class="diff-btn laps-btn" aria-label="Decrease laps">−</button>
+              <span id="laps-value" class="laps-value">5 Laps</span>
+              <button type="button" id="btn-laps-inc" class="diff-btn laps-btn" aria-label="Increase laps">+</button>
+            </div>
+          </div>
+
+          <button type="button" id="btn-start-race" class="btn btn-primary btn-launch">
+            LAUNCH 5-LAP RACE
+          </button>
+          <p class="controls-hint">
+            Controls: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrows • <kbd>Space</kbd> Drift • <kbd>R</kbd> Reset • <kbd>P</kbd>/<kbd>Esc</kbd> Pause
+          </p>
+        </div>
+
+        <!-- Right Panel: 4 Bot Personalities -->
+        <div class="glass-panel bot-panel">
+          <h2 class="panel-title">Grid Rivals (4 AI Personalities)</h2>
+          <div id="bot-list" class="bot-list"></div>
+        </div>
+      </section>
+
+      <footer class="menu-footer">
+        <span>Creator: <strong>Subhendu</strong></span>
+        <span>•</span>
+        <span>GitHub: <a href="https://github.com/subhrm" target="_blank" rel="noopener noreferrer">@subhrm</a></span>
+      </footer>
+    </main>
+
+    <!-- In-Race HUD -->
+    <section id="hud-overlay" class="hud-overlay hidden" aria-live="off">
+      <div class="hud-top-left glass-hud">
+        <div class="hud-stat">
+          <span class="hud-label">POS</span>
+          <span id="hud-pos" class="hud-value accent">5 / 5</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">LAP</span>
+          <span id="hud-lap" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-times">
+          <div><span>LAP TIME</span><strong id="hud-lap-time">00:00.00</strong></div>
+          <div><span>BEST LAP</span><strong id="hud-best-lap">--:--.--</strong></div>
+          <div><span>TOTAL</span><strong id="hud-total-time">00:00.00</strong></div>
+        </div>
+      </div>
+
+      <div class="hud-top-right glass-hud">
+        <canvas id="minimap-canvas" width="170" height="170"></canvas>
+        <button type="button" id="btn-hud-pause" class="btn btn-ghost btn-sm">❚❚ Pause (P)</button>
+      </div>
+
+      <div id="hud-countdown" class="hud-countdown hidden">3</div>
+      <div id="hud-wrong-way" class="hud-wrong-way hidden">WRONG WAY — PRESS R TO RESET</div>
+
+      <div class="hud-bottom-right glass-hud speed-cluster">
+        <div class="speed-badges">
+          <span id="badge-boost" class="badge badge-boost hidden">BOOST</span>
+          <span id="badge-draft" class="badge badge-draft hidden">SLIPSTREAM</span>
+        </div>
+        <div class="speed-readout">
+          <span id="hud-speed">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Modal Dialog: Leaderboard / Records -->
+    <dialog id="dialog-leaderboard" class="neon-dialog" aria-labelledby="leaderboard-title">
+      <div class="dialog-header">
+        <h1 id="leaderboard-title">Circuit Records (Local Storage)</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn btn-ghost btn-sm" autofocus>✕ Close</button>
+        </form>
+      </div>
+      <div id="leaderboard-tabs" class="difficulty-list" style="margin-bottom: 1rem;"></div>
+      <div id="leaderboard-summary" class="records-summary"></div>
+      <div id="leaderboard-table-wrap" class="records-table-wrap"></div>
+      <div class="dialog-footer">
+        <button type="button" id="btn-clear-records" class="btn btn-danger btn-sm">Clear All Records</button>
+      </div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Pause Menu -->
+    <dialog id="dialog-pause" class="neon-dialog neon-dialog-sm" aria-labelledby="pause-title">
+      <h1 id="pause-title">Race Paused</h1>
+      <p class="dialog-sub">Take a breather—the neon grid awaits.</p>
+      <form method="dialog" class="dialog-actions-col">
+        <button type="submit" value="resume" class="btn btn-primary" autofocus>Resume Race</button>
+        <button type="submit" value="restart" class="btn btn-secondary">Restart Race</button>
+        <button type="submit" value="garage" class="btn btn-ghost">Exit to Garage</button>
+      </form>
+    </dialog>
+
+    <!-- Native Modal Dialog: Race Results -->
+    <dialog id="dialog-results" class="neon-dialog" aria-labelledby="results-title">
+      <h1 id="results-title">Race Complete</h1>
+      <div id="results-badges" class="results-badges"></div>
+      <div id="results-table-wrap" class="records-table-wrap"></div>
+      <form method="dialog" class="dialog-actions-row">
+        <button type="submit" value="again" class="btn btn-primary" autofocus>Race Again</button>
+        <button type="submit" value="garage" class="btn btn-secondary">Back to Garage</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
