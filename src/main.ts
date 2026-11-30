@@ -22,9 +22,11 @@ const btnLapsInc = document.getElementById('btn-laps-inc') as HTMLButtonElement;
 
 const btnStartRace = document.getElementById('btn-start-race') as HTMLButtonElement;
 const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
+const btnTouchToggle = document.getElementById('btn-touch-toggle') as HTMLButtonElement;
 const btnLeaderboard = document.getElementById('btn-leaderboard') as HTMLButtonElement;
 const btnHudPause = document.getElementById('btn-hud-pause') as HTMLButtonElement;
 const btnClearRecords = document.getElementById('btn-clear-records') as HTMLButtonElement;
+const touchControlsEl = document.getElementById('touch-controls') as HTMLElement;
 
 // HUD elements
 const hudPos = document.getElementById('hud-pos') as HTMLElement;
@@ -47,6 +49,7 @@ let selectedCarId: CarId = 'valkyrie';
 let selectedDifficulty: DifficultyId = 'medium';
 let selectedLaps = DEFAULT_LAPS;
 let leaderboardDiff: DifficultyId = 'medium';
+let touchUiMode: 'auto' | 'on' | 'off' = 'auto';
 
 const game = new GameController(canvas, minimapCanvas, {
   onHudUpdate: (hud) => {
@@ -262,6 +265,64 @@ btnHudPause.addEventListener('click', () => game.togglePause());
 btnMute.addEventListener('click', () => {
   const muted = game.audio.toggleMute();
   btnMute.textContent = muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+});
+
+function applyTouchUiMode(): void {
+  touchControlsEl.classList.remove('force-on', 'force-off');
+  if (touchUiMode === 'on') {
+    touchControlsEl.classList.add('force-on');
+    btnTouchToggle.textContent = '📱 Touch: ON';
+  } else if (touchUiMode === 'off') {
+    touchControlsEl.classList.add('force-off');
+    btnTouchToggle.textContent = '📱 Touch: OFF';
+  } else {
+    btnTouchToggle.textContent = '📱 Touch: AUTO';
+  }
+}
+
+btnTouchToggle.addEventListener('click', () => {
+  touchUiMode = touchUiMode === 'auto' ? 'on' : touchUiMode === 'on' ? 'off' : 'auto';
+  applyTouchUiMode();
+});
+
+function bindTouchButton(
+  id: string,
+  control: 'left' | 'right' | 'gas' | 'brake' | 'drift'
+): void {
+  const el = document.getElementById(id) as HTMLButtonElement | null;
+  if (!el) return;
+  const activePointers = new Set<number>();
+
+  const release = (e: PointerEvent) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) {
+      el.classList.remove('active');
+      game.setTouchControl(control, false);
+    }
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    activePointers.add(e.pointerId);
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('active');
+    game.setTouchControl(control, true);
+  });
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
+}
+
+bindTouchButton('btn-touch-left', 'left');
+bindTouchButton('btn-touch-right', 'right');
+bindTouchButton('btn-touch-gas', 'gas');
+bindTouchButton('btn-touch-brake', 'brake');
+bindTouchButton('btn-touch-drift', 'drift');
+
+const btnTouchReset = document.getElementById('btn-touch-reset');
+btnTouchReset?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  game.triggerReset();
 });
 
 btnLeaderboard.addEventListener('click', () => {

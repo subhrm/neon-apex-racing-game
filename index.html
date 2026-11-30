@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>NEON APEX // Futuristic City 3D Racing</title>
   </head>
   <body>
@@ -16,6 +16,7 @@
           <h1 class="brand-title">NEON APEX</h1>
         </div>
         <div class="header-actions">
+          <button type="button" id="btn-touch-toggle" class="btn btn-ghost" title="Toggle on-screen touch controls">📱 Touch: AUTO</button>
           <button type="button" id="btn-mute" class="btn btn-ghost">🔊 Sound: ON</button>
           <button type="button" id="btn-leaderboard" class="btn btn-secondary">🏆 Records</button>
         </div>
@@ -96,6 +97,20 @@
         <div class="speed-readout">
           <span id="hud-speed">0</span>
           <span class="speed-unit">KM/H</span>
+        </div>
+      </div>
+
+      <!-- Multi-Touch Driving Controls -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="touch-left">
+          <button type="button" id="btn-touch-left" class="touch-btn touch-steer" aria-label="Steer Left">◀</button>
+          <button type="button" id="btn-touch-right" class="touch-btn touch-steer" aria-label="Steer Right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button type="button" id="btn-touch-reset" class="touch-btn touch-util" aria-label="Reset Car to Track">↺</button>
+          <button type="button" id="btn-touch-drift" class="touch-btn touch-drift" aria-label="Drift">DRIFT</button>
+          <button type="button" id="btn-touch-brake" class="touch-btn touch-brake" aria-label="Brake or Reverse">BRAKE</button>
+          <button type="button" id="btn-touch-gas" class="touch-btn touch-gas" aria-label="Accelerate">GAS</button>
         </div>
       </div>
     </section>

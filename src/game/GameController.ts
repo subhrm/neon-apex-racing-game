@@ -88,6 +88,13 @@ export class GameController {
   private animFrameId = 0;
 
   private keys = new Set<string>();
+  private touchState = {
+    left: false,
+    right: false,
+    gas: false,
+    brake: false,
+    drift: false,
+  };
   private cameraPos = new THREE.Vector3(0, 6, 12);
   private cameraLookAt = new THREE.Vector3(0, 1, 0);
 
@@ -109,7 +116,8 @@ export class GameController {
     this.minimapCtx = minimapCanvas.getContext('2d')!;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const isCoarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isCoarsePointer ? 1.5 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
@@ -331,17 +339,34 @@ export class GameController {
   }
 
   private readPlayerInput(): CarControlInput {
-    const throttle = this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0;
-    const brake = this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0;
-    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0;
-    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0;
-    const handbrake = this.keys.has('Space');
+    const kbThrottle = this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0;
+    const kbBrake = this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0;
+    const kbLeft = this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0;
+    const kbRight = this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0;
+    const kbHandbrake = this.keys.has('Space');
+
+    const throttle = Math.max(kbThrottle, this.touchState.gas ? 1 : 0);
+    const brake = Math.max(kbBrake, this.touchState.brake ? 1 : 0);
+    const left = kbLeft || this.touchState.left ? 1 : 0;
+    const right = kbRight || this.touchState.right ? 1 : 0;
+
     return {
       throttle,
       brake,
       steer: left - right,
-      handbrake,
+      handbrake: kbHandbrake || this.touchState.drift,
     };
+  }
+
+  public setTouchControl(
+    control: 'left' | 'right' | 'gas' | 'brake' | 'drift',
+    active: boolean
+  ): void {
+    this.touchState[control] = active;
+  }
+
+  public triggerReset(): void {
+    this.resetPlayerToTrack();
   }
 
   private resetPlayerToTrack(): void {
